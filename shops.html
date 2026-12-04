@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FFBE 纪念版 · 商店直购与兑换索引</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --bg2: #0e162b;
+    --panel: rgba(16, 26, 50, 0.92);
+    --card: rgba(22, 35, 66, 0.85);
+    --border: rgba(212, 175, 95, 0.24);
+    --border-strong: rgba(240, 200, 110, 0.58);
+    --gold: #f0c96b;
+    --gold-dim: #b59246;
+    --cyan: #58d5ff;
+    --nv: #ff79c6;
+    --green: #4ade80;
+    --text: #eef2ff;
+    --muted: #93a3c7;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 20% 0%, #152347 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(8, 13, 26, 0.88);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: linear-gradient(135deg, #f0c96b, #9b6b1d);
+    color: #130e04; font-weight: 800; font-size: 14px;
+    display: grid; place-items: center;
+    box-shadow: 0 0 14px rgba(240, 201, 107, 0.35);
+  }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; color: var(--gold); }
+  .brand .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--bg2); color: var(--muted);
+    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600; transition: all .18s;
+    display: inline-flex; align-items: center;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--gold-dim); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(240,201,107,0.22), rgba(240,201,107,0.06));
+    color: var(--gold); border-color: var(--border-strong);
+    box-shadow: 0 0 14px rgba(240, 201, 107, 0.18);
+  }
+
+  .container {
+    max-width: 1440px; margin: 0 auto; padding: 16px 20px 28px;
+    display: grid; grid-template-columns: 380px 1fr; gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .container { grid-template-columns: 1fr; padding: 12px; }
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .left-panel {
+    position: sticky; top: 76px;
+    max-height: calc(100vh - 94px);
+    display: flex; flex-direction: column;
+  }
+  @media (max-width: 960px) {
+    .left-panel { position: static; max-height: 440px; }
+  }
+
+  .search-box {
+    padding: 12px; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .search-input {
+    width: 100%; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: rgba(7, 11, 22, 0.85);
+    color: var(--text); font-size: 14px; outline: none;
+  }
+  .search-input:focus { border-color: var(--gold); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+    color: var(--muted); cursor: pointer; user-select: none;
+  }
+  .chip.active {
+    background: rgba(240, 201, 107, 0.18);
+    border-color: var(--gold); color: var(--gold); font-weight: 600;
+  }
+  .list-meta {
+    padding: 6px 12px; font-size: 12px; color: var(--muted);
+    background: rgba(0, 0, 0, 0.22); border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; justify-content: space-between;
+  }
+  .list-scroll { overflow-y: auto; flex: 1; }
+
+  .list-item {
+    padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer; transition: background .14s;
+  }
+  .list-item:hover { background: rgba(240, 201, 107, 0.08); }
+  .list-item.active {
+    background: rgba(240, 201, 107, 0.15);
+    border-left: 3px solid var(--gold); padding-left: 9px;
+  }
+  .item-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; gap: 8px; }
+
+  .tag {
+    font-size: 11px; padding: 1px 6px; border-radius: 4px; font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .tag-nv { background: rgba(255,121,198,0.16); color: var(--nv); border-color: rgba(255,121,198,0.35); }
+  .tag-5 { background: rgba(240,201,107,0.14); color: var(--gold); border-color: rgba(240,201,107,0.3); }
+  .tag-only { background: rgba(74,222,128,0.15); color: var(--green); border-color: rgba(74,222,128,0.35); }
+  .tag-tab { background: rgba(88,213,255,0.13); color: var(--cyan); border-color: rgba(88,213,255,0.3); }
+
+  .detail-panel { padding: 18px 20px; min-height: 540px; }
+  .detail-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .detail-title { font-size: 21px; font-weight: 700; color: var(--gold); margin: 0; }
+  .detail-meta { font-size: 13px; color: var(--muted); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  .shop-cards {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;
+    margin-bottom: 18px;
+  }
+  .shop-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 15px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .shop-card-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .shop-card-cost { font-size: 15px; font-weight: 700; color: var(--gold); }
+
+  .pool-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .pool-table th, .pool-table td {
+    text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .pool-table th { color: var(--muted); font-weight: 600; background: rgba(0,0,0,0.2); }
+  .pool-table tr.clickable { cursor: pointer; }
+  .pool-table tr.clickable:hover { background: rgba(240, 201, 107, 0.08); }
+
+  .action-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border-strong);
+    background: rgba(240,201,107,0.12); color: var(--gold);
+  }
+  .action-btn:hover { background: rgba(240,201,107,0.22); }
+
+  .empty-state {
+    display: grid; place-items: center; min-height: 360px;
+    color: var(--muted); text-align: center; padding: 30px;
+  }
+  .load-more {
+    width: 100%; padding: 10px; border: none; background: rgba(240,201,107,0.1);
+    color: var(--gold); cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .load-more:hover { background: rgba(240,201,107,0.2); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">SHOP</div>
+    <div>
+      <h1>FFBE 纪念版 · 商店直购与兑换索引</h1>
+      <div class="sub" id="metaSub">正在加载商店数据...</div>
+    </div>
+  </div>
+  <div class="mode-tabs">
+    <a class="tab-btn" href="index.html">← 返回兵员与卡池索引</a>
+    <button class="tab-btn active" id="tabByUnit" onclick="switchMode('unit')">按兵员查商店</button>
+    <button class="tab-btn" id="tabByShop" onclick="switchMode('shop')">按商店看兵员</button>
+  </div>
+</header>
+
+<main class="container">
+  <aside class="panel left-panel">
+    <div class="search-box">
+      <input id="searchInput" class="search-input" type="search" placeholder="输入兵员名 / 英文名 / ID / 商店名...">
+      <div class="chips" id="leftChips"></div>
+    </div>
+    <div class="list-meta">
+      <span id="leftCount">0 条结果</span>
+      <span id="leftHint">点击查看详情</span>
+    </div>
+    <div class="list-scroll" id="leftList"></div>
+  </aside>
+
+  <section class="panel detail-panel" id="detailPanel">
+    <div class="empty-state">请从左侧选择兵员或商店</div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function() {
+  const DATA = window.FFBE_INDEX_DATA;
+  if (!DATA) {
+    document.getElementById('detailPanel').innerHTML =
+      '<div class="empty-state">未加载到 data.js，请先运行 export_unit_index_web.py 生成数据。</div>';
+    return;
+  }
+
+  const unitBannerCounts = new Map();
+  for (const b of DATA.banners) {
+    for (const [uid] of (b.pool || [])) {
+      unitBannerCounts.set(uid, (unitBannerCounts.get(uid) || 0) + 1);
+    }
+  }
+
+  const shopUnits = [];
+  const shopsMap = new Map(); // shopName -> [{ u, cost, lapis }]
+
+  for (const [id, u] of Object.entries(DATA.units)) {
+    const shops = u.shops || [];
+    if (!shops.length) continue;
+    const bannerCount = unitBannerCounts.get(id) || 0;
+    const shopOnly = bannerCount === 0;
+    const hasLapis = shops.some(s => s.lapis === 1);
+    const isRenumbered = /^(891|892|810|401)/.test(id);
+    const unitObj = { id, ...u, shops, bannerCount, shopOnly, hasLapis, isRenumbered };
+    shopUnits.push(unitObj);
+
+    for (const s of shops) {
+      let arr = shopsMap.get(s.shop);
+      if (!arr) { arr = []; shopsMap.set(s.shop, arr); }
+      arr.push({ u: unitObj, cost: s.cost, lapis: s.lapis });
+    }
+  }
+
+  shopUnits.sort((a, b) => (b.shopOnly - a.shopOnly) || (b.hasLapis - a.hasLapis) || (b.nv - a.nv) || b.id.localeCompare(a.id));
+
+  const allShops = Array.from(shopsMap.entries()).map(([name, items]) => {
+    items.sort((a, b) => (b.u.shopOnly - a.u.shopOnly) || (b.u.nv - a.u.nv) || b.u.id.localeCompare(a.u.id));
+    const shopOnlyCount = items.filter(x => x.u.shopOnly).length;
+    const hasLapis = items.some(x => x.lapis === 1);
+    return { name, items, count: items.length, shopOnlyCount, hasLapis };
+  }).sort((a, b) => (b.hasLapis - a.hasLapis) || (b.count - a.count) || a.name.localeCompare(b.name));
+
+  const shopOnlyTotal = shopUnits.filter(u => u.shopOnly).length;
+  document.getElementById('metaSub').textContent =
+    `商店可购兵员 ${shopUnits.length} 名（仅商店无卡池 ${shopOnlyTotal} 名）· 商店 ${allShops.length} 个 · 更新于 ${DATA.meta.generated_at}`;
+
+  let mode = 'unit';
+  let unitFilter = 'all';
+  let shopFilter = 'all';
+  let selectedUnitId = null;
+  let selectedShopName = null;
+  let renderLimit = 120;
+
+  const searchEl = document.getElementById('searchInput');
+  const chipsEl = document.getElementById('leftChips');
+  const countEl = document.getElementById('leftCount');
+  const listEl = document.getElementById('leftList');
+  const detailEl = document.getElementById('detailPanel');
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function norm(s) {
+    return String(s || '').toLowerCase().replace(/\s+/g, '');
+  }
+
+  function renderChips() {
+    if (mode === 'unit') {
+      const specs = [
+        ['all', `全部 (${shopUnits.length})`],
+        ['shop_only', `仅商店/无卡池 (${shopOnlyTotal})`],
+        ['lapis', '宝石直购'],
+        ['fragments', 'Fragments 商店'],
+        ['exchange', '代币兑换'],
+      ];
+      chipsEl.innerHTML = specs.map(([k, lbl]) =>
+        `<span class="chip ${unitFilter === k ? 'active' : ''}" data-k="${k}">${lbl}</span>`
+      ).join('');
+      chipsEl.querySelectorAll('.chip').forEach(el => {
+        el.onclick = () => { unitFilter = el.dataset.k; renderLimit = 120; renderChips(); renderLeft(); };
+      });
+    } else {
+      const specs = [
+        ['all', `全部商店 (${allShops.length})`],
+        ['lapis', '含宝石直购'],
+        ['has_only', '含仅商店兵员'],
+      ];
+      chipsEl.innerHTML = specs.map(([k, lbl]) =>
+        `<span class="chip ${shopFilter === k ? 'active' : ''}" data-k="${k}">${lbl}</span>`
+      ).join('');
+      chipsEl.querySelectorAll('.chip').forEach(el => {
+        el.onclick = () => { shopFilter = el.dataset.k; renderLimit = 120; renderChips(); renderLeft(); };
+      });
+    }
+  }
+
+  function getFilteredUnits() {
+    const q = norm(searchEl.value);
+    return shopUnits.filter(u => {
+      if (unitFilter === 'shop_only' && !u.shopOnly) return false;
+      if (unitFilter === 'lapis' && !u.hasLapis) return false;
+      if (unitFilter === 'fragments' && !u.shops.some(s => s.shop === 'Fragments')) return false;
+      if (unitFilter === 'exchange' && !u.shops.some(s => s.lapis === 0)) return false;
+      if (!q) return true;
+      return norm(u.n).includes(q)
+        || norm(u.e).includes(q)
+        || norm(u.id).includes(q)
+        || u.shops.some(s => norm(s.shop).includes(q) || norm(s.cost).includes(q));
+    });
+  }
+
+  function getFilteredShops() {
+    const q = norm(searchEl.value);
+    return allShops.filter(s => {
+      if (shopFilter === 'lapis' && !s.hasLapis) return false;
+      if (shopFilter === 'has_only' && s.shopOnlyCount === 0) return false;
+      if (!q) return true;
+      return norm(s.name).includes(q)
+        || s.items.some(x => norm(x.u.n).includes(q) || norm(x.u.e).includes(q) || norm(x.u.id).includes(q));
+    });
+  }
+
+  function renderLeft() {
+    if (mode === 'unit') {
+      const rows = getFilteredUnits();
+      countEl.textContent = `共 ${rows.length} 名兵员`;
+      const slice = rows.slice(0, renderLimit);
+      listEl.innerHTML = slice.map(u => `
+        <div class="list-item ${selectedUnitId === u.id ? 'active' : ''}" data-id="${u.id}">
+          <div class="item-title">
+            <span>${esc(u.n)}</span>
+            ${u.nv ? '<span class="tag tag-nv">NV</span>' : '<span class="tag tag-5">5★</span>'}
+            ${u.shopOnly ? '<span class="tag tag-only">仅商店</span>' : ''}
+          </div>
+          <div class="item-sub">
+            <span>${esc(u.shops[0].shop)} · <b style="color:var(--gold)">${esc(u.shops[0].cost)}</b></span>
+            <span>${u.shops.length > 1 ? `+${u.shops.length - 1}处` : `ID:${u.id}`}</span>
+          </div>
+        </div>
+      `).join('') || '<div class="empty-state" style="min-height:180px">无匹配商店兵员</div>';
+      if (rows.length > renderLimit) {
+        listEl.insertAdjacentHTML('beforeend', `<button class="load-more" id="loadMoreBtn">加载更多 (剩余 ${rows.length - renderLimit})</button>`);
+        document.getElementById('loadMoreBtn').onclick = () => { renderLimit += 120; renderLeft(); };
+      }
+      listEl.querySelectorAll('.list-item').forEach(el => {
+        el.onclick = () => selectUnit(el.dataset.id);
+      });
+    } else {
+      const rows = getFilteredShops();
+      countEl.textContent = `共 ${rows.length} 个商店`;
+      const slice = rows.slice(0, renderLimit);
+      listEl.innerHTML = slice.map(s => `
+        <div class="list-item ${selectedShopName === s.name ? 'active' : ''}" data-shop="${esc(s.name)}">
+          <div class="item-title">
+            <span>${esc(s.name)}</span>
+            ${s.hasLapis ? '<span class="tag tag-5">宝石直购</span>' : '<span class="tag tag-tab">兑换</span>'}
+            ${s.shopOnlyCount > 0 ? `<span class="tag tag-only">含${s.shopOnlyCount}名仅商店</span>` : ''}
+          </div>
+          <div class="item-sub">
+            <span>在售兵员 ${s.count} 名</span>
+          </div>
+        </div>
+      `).join('') || '<div class="empty-state" style="min-height:180px">无匹配商店</div>';
+      listEl.querySelectorAll('.list-item').forEach(el => {
+        el.onclick = () => selectShop(el.dataset.shop);
+      });
+    }
+  }
+
+  function selectUnit(uid) {
+    selectedUnitId = uid;
+    location.hash = `unit=${uid}`;
+    renderLeft();
+    renderUnitDetail();
+  }
+
+  function renderUnitDetail() {
+    const u = shopUnits.find(x => x.id === selectedUnitId);
+    if (!u) {
+      detailEl.innerHTML = '<div class="empty-state">请从左侧选择一个兵员</div>';
+      return;
+    }
+    detailEl.innerHTML = `
+      <div class="detail-header">
+        <div>
+          <h2 class="detail-title">${esc(u.n)}</h2>
+          <div class="detail-meta">
+            <span>ID: <code>${u.id}</code></span>
+            ${u.e ? `<span>英文名: ${esc(u.e)}</span>` : ''}
+            ${u.nv ? '<span class="tag tag-nv">NV / NV+</span>' : '<span class="tag tag-5">5★ 起始</span>'}
+            ${u.shopOnly
+              ? '<span class="tag tag-only">仅商店直购（卡池无法抽取）</span>'
+              : `<span class="tag tag-tab">另有 ${u.bannerCount} 个可产出卡池</span>`}
+            ${u.isRenumbered ? '<span class="tag tag-tab">跨服重编号</span>' : ''}
+          </div>
+        </div>
+        ${u.bannerCount > 0 ? `<a class="action-btn" href="index.html#unit=${u.id}">查看 ${u.bannerCount} 个产出卡池 →</a>` : ''}
+      </div>
+
+      <div style="font-size:14px;font-weight:700;color:var(--cyan);margin-bottom:10px;">
+        商店购买 / 兑换途径（共 ${u.shops.length} 处）
+      </div>
+      <div class="shop-cards">
+        ${u.shops.map(s => `
+          <div class="shop-card" style="cursor:pointer" data-shop="${esc(s.shop)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div class="shop-card-name">${esc(s.shop)}</div>
+              ${s.lapis ? '<span class="tag tag-5">宝石直购</span>' : '<span class="tag tag-tab">代币兑换</span>'}
+            </div>
+            <div class="shop-card-cost">${esc(s.cost)}</div>
+            <div style="font-size:12px;color:var(--muted)">点击查看该商店全部在售兵员 →</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    detailEl.querySelectorAll('.shop-card').forEach(card => {
+      card.onclick = () => {
+        switchMode('shop');
+        selectShop(card.dataset.shop);
+      };
+    });
+  }
+
+  function selectShop(name) {
+    selectedShopName = name;
+    location.hash = `shop=${encodeURIComponent(name)}`;
+    renderLeft();
+    renderShopDetail();
+  }
+
+  function renderShopDetail() {
+    const s = allShops.find(x => x.name === selectedShopName);
+    if (!s) {
+      detailEl.innerHTML = '<div class="empty-state">请从左侧选择一个商店</div>';
+      return;
+    }
+    detailEl.innerHTML = `
+      <div class="detail-header">
+        <div>
+          <h2 class="detail-title">${esc(s.name)}</h2>
+          <div class="detail-meta">
+            ${s.hasLapis ? '<span class="tag tag-5">宝石直购商店</span>' : '<span class="tag tag-tab">兑换商店</span>'}
+            <span>在售兵员: <b>${s.count}</b> 名</span>
+            <span>仅商店无卡池: <b style="color:var(--green)">${s.shopOnlyCount}</b> 名</span>
+          </div>
+        </div>
+      </div>
+
+      <table class="pool-table">
+        <thead>
+          <tr><th>兵员名称</th><th>ID</th><th>获取方式标记</th><th>价格 / 消耗</th></tr>
+        </thead>
+        <tbody>
+          ${s.items.map(({ u, cost }) => `
+            <tr class="clickable" data-uid="${u.id}">
+              <td><b>${esc(u.n)}</b>${u.e ? `<br><span style="font-size:11px;color:var(--muted)">${esc(u.e)}</span>` : ''}</td>
+              <td><code>${u.id}</code></td>
+              <td>
+                ${u.nv ? '<span class="tag tag-nv">NV</span>' : '<span class="tag tag-5">5★</span>'}
+                ${u.shopOnly ? ' <span class="tag tag-only">仅商店</span>' : ` <span class="tag tag-tab">${u.bannerCount}卡池</span>`}
+              </td>
+              <td style="color:var(--gold);font-weight:700">${esc(cost)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    detailEl.querySelectorAll('tr.clickable').forEach(tr => {
+      tr.onclick = () => {
+        switchMode('unit');
+        selectUnit(tr.dataset.uid);
+      };
+    });
+  }
+
+  window.switchMode = function(m) {
+    mode = m;
+    renderLimit = 120;
+    document.getElementById('tabByUnit').classList.toggle('active', m === 'unit');
+    document.getElementById('tabByShop').classList.toggle('active', m === 'shop');
+    searchEl.value = '';
+    searchEl.placeholder = m === 'unit'
+      ? '输入兵员名 / 英文名 / ID / 商店名...'
+      : '输入商店名 / 兵员名...';
+    renderChips();
+    renderLeft();
+    if (m === 'unit') {
+      if (!selectedUnitId && shopUnits.length) selectedUnitId = shopUnits[0].id;
+      renderUnitDetail();
+    } else {
+      if (!selectedShopName && allShops.length) selectedShopName = allShops[0].name;
+      renderShopDetail();
+    }
+  };
+
+  searchEl.addEventListener('input', () => { renderLimit = 120; renderLeft(); });
+
+  renderChips();
+  const hash = location.hash;
+  if (hash.startsWith('#shop=')) {
+    const sname = decodeURIComponent(hash.slice(6));
+    if (shopsMap.has(sname)) {
+      switchMode('shop');
+      selectShop(sname);
+      return;
+    }
+  }
+  if (hash.startsWith('#unit=')) {
+    const uid = hash.slice(6);
+    if (shopUnits.some(u => u.id === uid)) {
+      renderLeft();
+      selectUnit(uid);
+      return;
+    }
+  }
+  renderLeft();
+  if (shopUnits.length) selectUnit(shopUnits[0].id);
+})();
+</script>
+</body>
+</html>

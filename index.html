@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FFBE 纪念版 · 全兵员与卡池在线索引</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --bg2: #0e162b;
+    --panel: rgba(16, 26, 50, 0.92);
+    --card: rgba(22, 35, 66, 0.85);
+    --border: rgba(212, 175, 95, 0.24);
+    --border-strong: rgba(240, 200, 110, 0.58);
+    --gold: #f0c96b;
+    --gold-dim: #b59246;
+    --cyan: #58d5ff;
+    --nv: #ff79c6;
+    --green: #4ade80;
+    --text: #eef2ff;
+    --muted: #93a3c7;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 20% 0%, #152347 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+
+  /* 顶部栏 */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(8, 13, 26, 0.88);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: linear-gradient(135deg, #f0c96b, #9b6b1d);
+    color: #130e04; font-weight: 800; font-size: 14px;
+    display: grid; place-items: center;
+    box-shadow: 0 0 14px rgba(240, 201, 107, 0.35);
+  }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; color: var(--gold); }
+  .brand .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--bg2); color: var(--muted);
+    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600; transition: all .18s;
+    display: inline-flex; align-items: center;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--gold-dim); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(240,201,107,0.22), rgba(240,201,107,0.06));
+    color: var(--gold); border-color: var(--border-strong);
+    box-shadow: 0 0 14px rgba(240, 201, 107, 0.18);
+  }
+
+  /* 主布局 */
+  .container {
+    max-width: 1440px; margin: 0 auto; padding: 16px 20px 28px;
+    display: grid; grid-template-columns: 380px 1fr; gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .container { grid-template-columns: 1fr; padding: 12px; }
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .left-panel {
+    position: sticky; top: 76px;
+    max-height: calc(100vh - 94px);
+    display: flex; flex-direction: column;
+  }
+  @media (max-width: 960px) {
+    .left-panel { position: static; max-height: 440px; }
+  }
+
+  .search-box {
+    padding: 12px; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .search-input {
+    width: 100%; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: rgba(7, 11, 22, 0.85);
+    color: var(--text); font-size: 14px; outline: none;
+  }
+  .search-input:focus { border-color: var(--gold); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+    color: var(--muted); cursor: pointer; user-select: none;
+  }
+  .chip.active {
+    background: rgba(240, 201, 107, 0.18);
+    border-color: var(--gold); color: var(--gold); font-weight: 600;
+  }
+  .list-meta {
+    padding: 6px 12px; font-size: 12px; color: var(--muted);
+    background: rgba(0, 0, 0, 0.22); border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; justify-content: space-between;
+  }
+  .list-scroll { overflow-y: auto; flex: 1; }
+
+  .list-item {
+    padding: 10px 12px; cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: background .12s;
+  }
+  .list-item:hover { background: rgba(240, 201, 107, 0.08); }
+  .list-item.active {
+    background: rgba(240, 201, 107, 0.16);
+    border-left: 3px solid var(--gold);
+  }
+  .item-title { font-size: 14px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; gap: 8px; }
+
+  .tag {
+    display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px;
+    font-weight: 600; line-height: 1.4;
+  }
+  .tag-nv { background: rgba(255, 121, 198, 0.18); color: var(--nv); border: 1px solid rgba(255, 121, 198, 0.4); }
+  .tag-5 { background: rgba(240, 201, 107, 0.16); color: var(--gold); border: 1px solid rgba(240, 201, 107, 0.35); }
+  .tag-up { background: rgba(74, 222, 128, 0.18); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.45); }
+  .tag-tab { background: rgba(88, 213, 255, 0.14); color: var(--cyan); border: 1px solid rgba(88, 213, 255, 0.3); }
+  .tag-jp { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
+
+  /* 右侧详情 */
+  .detail-panel { padding: 18px; min-height: 520px; }
+  .empty-state {
+    display: grid; place-items: center; min-height: 360px;
+    color: var(--muted); font-size: 15px; text-align: center;
+  }
+  .detail-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .detail-title { font-size: 21px; font-weight: 700; color: var(--gold); margin: 0 0 6px; }
+  .detail-meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  .filter-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  /* 卡池网格 */
+  .banner-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .banner-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden; cursor: pointer;
+    transition: transform .15s, border-color .15s;
+    display: flex; flex-direction: column;
+  }
+  .banner-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+  .banner-img-wrap {
+    width: 100%; aspect-ratio: 16 / 5.4;
+    background: #070b15; overflow: hidden; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .banner-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .banner-rate-badge {
+    position: absolute; top: 8px; right: 8px;
+    background: rgba(8, 13, 26, 0.86); border: 1px solid var(--gold);
+    color: var(--gold); font-weight: 700; font-size: 13px;
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .banner-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .banner-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.35; }
+  .banner-info { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  /* 卡池正查右侧大横幅 */
+  .hero-banner {
+    width: 100%; max-width: 680px; border-radius: 10px;
+    border: 1px solid var(--border); overflow: hidden; margin-bottom: 14px;
+    background: #070b15;
+  }
+  .hero-banner img { width: 100%; display: block; }
+
+  /* 概率表 */
+  .pool-table {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+  }
+  .pool-table th, .pool-table td {
+    text-align: left; padding: 9px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .pool-table th { color: var(--gold-dim); font-weight: 600; background: rgba(0,0,0,0.2); }
+  .pool-table tr.clickable:hover { background: rgba(240, 201, 107, 0.08); cursor: pointer; }
+  .thumb-mini {
+    width: 100%; height: 48px; object-fit: cover; border-radius: 6px;
+    margin-top: 6px; border: 1px solid rgba(255,255,255,0.08);
+    background: #060a14;
+  }
+  .btn-more {
+    width: 100%; padding: 10px; border: none; background: rgba(240,201,107,0.12);
+    color: var(--gold); cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .btn-more:hover { background: rgba(240,201,107,0.22); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">FFBE</div>
+    <div>
+      <h1>FFBE 纪念版 · 全兵员与卡池在线索引</h1>
+      <div class="sub" id="metaSub">正在加载索引数据...</div>
+    </div>
+  </div>
+  <div class="mode-tabs">
+    <button class="tab-btn active" id="tabUnit" onclick="switchMode('unit')">兵员反查卡池</button>
+    <button class="tab-btn" id="tabBanner" onclick="switchMode('banner')">卡池浏览与出货</button>
+    <a class="tab-btn" href="shops.html">商店直购索引</a>
+  </div>
+</header>
+
+<main class="container">
+  <aside class="panel left-panel">
+    <div class="search-box">
+      <input id="searchInput" class="search-input" type="search" placeholder="输入兵员名 / 英文名 / 兵员ID...">
+      <div class="chips" id="leftChips"></div>
+    </div>
+    <div class="list-meta">
+      <span id="leftCount">0 条结果</span>
+      <span id="leftHint">点击查看详情</span>
+    </div>
+    <div class="list-scroll" id="leftList"></div>
+  </aside>
+
+  <section class="panel detail-panel" id="detailPanel">
+    <div class="empty-state">请从左侧选择兵员或卡池</div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function() {
+  const DATA = window.FFBE_INDEX_DATA;
+  if (!DATA) {
+    document.getElementById('detailPanel').innerHTML =
+      '<div class="empty-state">未加载到 data.js，请先运行 export_unit_index_web.py 生成数据。</div>';
+    return;
+  }
+
+  const TAB_LABELS = { limited: '精选池', free: '券池/保底', normal: '常驻/友情' };
+  const TYPE_LABELS = {
+    normal: '普通召唤',
+    step: '阶梯召唤',
+    select: '自选召唤',
+    limited: '限定召唤',
+    box: '宝箱召唤',
+    friend: '友情召唤',
+    free: '保底券池',
+  };
+  const bannersById = new Map();
+  const unitToBanners = new Map(); // uid -> [{ b, rate, rarity, featured }]
+
+  for (const b of DATA.banners) {
+    bannersById.set(b.id, b);
+    const featSet = new Set(b.featured || []);
+    for (const [uid, rarity, rate] of (b.pool || [])) {
+      let arr = unitToBanners.get(uid);
+      if (!arr) { arr = []; unitToBanners.set(uid, arr); }
+      arr.push({ b, rate, rarity, featured: featSet.has(uid) });
+    }
+  }
+  for (const arr of unitToBanners.values()) {
+    arr.sort((a, b) => (b.featured - a.featured) || (b.rate - a.rate));
+  }
+
+  const allUnits = Object.entries(DATA.units).map(([id, u]) => {
+    const entries = unitToBanners.get(id) || [];
+    const shops = u.shops || [];
+    const hasFeatured = entries.some(e => e.featured);
+    const hasLapis = entries.some(e => e.b.tab === 'limited');
+    const isRenumbered = /^(891|892|810|401)/.test(id);
+    const shopOnly = entries.length === 0 && shops.length > 0;
+    return { id, ...u, entries, shops, count: entries.length, hasFeatured, hasLapis, isRenumbered, shopOnly };
+  }).sort((a, b) => (b.hasFeatured - a.hasFeatured) || (b.nv - a.nv) || (b.id.localeCompare(a.id)));
+
+  document.getElementById('metaSub').textContent =
+    `兵员 ${DATA.meta.unit_count} 名 · 卡池 ${DATA.meta.banner_count} 个 · 横幅图 ${DATA.meta.banner_img_count} 张 · 更新于 ${DATA.meta.generated_at}`;
+
+  let mode = 'unit';
+  let unitFilter = 'all';
+  let bannerGroupFilter = 'all';
+  let detailSubFilter = 'all';
+  let selectedUnitId = null;
+  let selectedBannerId = null;
+  let renderLimit = 100;
+
+  const searchEl = document.getElementById('searchInput');
+  const chipsEl = document.getElementById('leftChips');
+  const countEl = document.getElementById('leftCount');
+  const listEl = document.getElementById('leftList');
+  const detailEl = document.getElementById('detailPanel');
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function norm(s) {
+    return String(s || '').toLowerCase().replace(/\s+/g, '');
+  }
+
+  function renderChips() {
+    if (mode === 'unit') {
+      const specs = [
+        ['all', '全部'],
+        ['nv', 'NV/NV+'],
+        ['up', '有UP池'],
+        ['lapis', '宝石可抽'],
+        ['shop', '商店可购'],
+        ['shop_only', '仅商店'],
+        ['jp', '重编号'],
+      ];
+      chipsEl.innerHTML = specs.map(([k, lbl]) =>
+        `<span class="chip ${unitFilter === k ? 'active' : ''}" data-k="${k}">${lbl}</span>`
+      ).join('');
+      chipsEl.querySelectorAll('.chip').forEach(el => {
+        el.onclick = () => { unitFilter = el.dataset.k; renderLimit = 100; renderChips(); renderLeft(); };
+      });
+    } else {
+      const specs = [
+        ['all', '全部'],
+        ['limited', '精选池'],
+        ['free', '券池'],
+        ['standard', '常驻'],
+        ['season5', '第5季'],
+        ['season4', '第4季'],
+        ['season3', '第3季'],
+        ['season2', '第2季'],
+        ['season1', '第1季'],
+      ];
+      chipsEl.innerHTML = specs.map(([k, lbl]) =>
+        `<span class="chip ${bannerGroupFilter === k ? 'active' : ''}" data-k="${k}">${lbl}</span>`
+      ).join('');
+      chipsEl.querySelectorAll('.chip').forEach(el => {
+        el.onclick = () => { bannerGroupFilter = el.dataset.k; renderLimit = 100; renderChips(); renderLeft(); };
+      });
+    }
+  }
+
+  function getFilteredUnits() {
+    const q = norm(searchEl.value);
+    return allUnits.filter(u => {
+      if (unitFilter === 'nv' && !u.nv) return false;
+      if (unitFilter === 'up' && !u.hasFeatured) return false;
+      if (unitFilter === 'lapis' && !u.hasLapis) return false;
+      if (unitFilter === 'shop' && u.shops.length === 0) return false;
+      if (unitFilter === 'shop_only' && !u.shopOnly) return false;
+      if (unitFilter === 'jp' && !u.isRenumbered) return false;
+      if (!q) return true;
+      return norm(u.n).includes(q) || norm(u.e).includes(q) || norm(u.id).includes(q);
+    });
+  }
+
+  function getFilteredBanners() {
+    const q = norm(searchEl.value);
+    return DATA.banners.filter(b => {
+      if (bannerGroupFilter === 'limited' && b.tab !== 'limited') return false;
+      if (bannerGroupFilter === 'free' && b.tab !== 'free') return false;
+      if (bannerGroupFilter !== 'all' && bannerGroupFilter !== 'limited' && bannerGroupFilter !== 'free') {
+        const inGrp = (b.groups || []).includes(bannerGroupFilter) || b.season === bannerGroupFilter;
+        if (!inGrp) return false;
+      }
+      if (!q) return true;
+      return norm(b.name).includes(q) || norm(b.id).includes(q) || norm(b.cost).includes(q);
+    });
+  }
+
+  function renderLeft() {
+    if (mode === 'unit') {
+      const rows = getFilteredUnits();
+      countEl.textContent = `共 ${rows.length} 名兵员`;
+      const slice = rows.slice(0, renderLimit);
+      listEl.innerHTML = slice.map(u => `
+        <div class="list-item ${selectedUnitId === u.id ? 'active' : ''}" data-id="${u.id}">
+          <div class="item-title">
+            <span>${esc(u.n)}</span>
+            ${u.nv ? '<span class="tag tag-nv">NV</span>' : '<span class="tag tag-5">5★</span>'}
+            ${u.hasFeatured ? '<span class="tag tag-up">有UP</span>' : ''}
+            ${u.shops.length ? '<span class="tag tag-tab">商店</span>' : ''}
+            ${u.isRenumbered ? '<span class="tag tag-jp">重编号</span>' : ''}
+          </div>
+          <div class="item-sub">
+            <span>ID: ${u.id}${u.e ? ' · ' + esc(u.e) : ''}</span>
+            <span>${u.count} 池${u.shops.length ? ` / ${u.shops.length} 店` : ''}</span>
+          </div>
+        </div>
+      `).join('') + (rows.length > renderLimit ? `<button class="btn-more" id="btnMore">加载更多（剩余 ${rows.length - renderLimit}）</button>` : '');
+      listEl.querySelectorAll('.list-item').forEach(el => {
+        el.onclick = () => selectUnit(el.dataset.id);
+      });
+    } else {
+      const rows = getFilteredBanners();
+      countEl.textContent = `共 ${rows.length} 个卡池`;
+      const slice = rows.slice(0, renderLimit);
+      listEl.innerHTML = slice.map(b => `
+        <div class="list-item ${selectedBannerId === b.id ? 'active' : ''}" data-id="${b.id}">
+          <div class="item-title">
+            <span>${esc(b.name)}</span>
+            <span class="tag tag-5">${esc(b.season_label || '其他')}</span>
+            <span class="tag tag-tab">${esc(TAB_LABELS[b.tab] || b.tab)}</span>
+          </div>
+          <div class="item-sub">
+            <span>ID: ${b.id} · ${esc(b.cost)}</span>
+            <span>${(b.pool || []).length} 人</span>
+          </div>
+          ${b.img ? `<img class="thumb-mini" src="banners/${esc(b.img)}" loading="lazy" alt="">` : ''}
+        </div>
+      `).join('') + (rows.length > renderLimit ? `<button class="btn-more" id="btnMore">加载更多（剩余 ${rows.length - renderLimit}）</button>` : '');
+      listEl.querySelectorAll('.list-item').forEach(el => {
+        el.onclick = () => selectBanner(el.dataset.id);
+      });
+    }
+    const moreBtn = document.getElementById('btnMore');
+    if (moreBtn) moreBtn.onclick = () => { renderLimit += 120; renderLeft(); };
+  }
+
+  function selectUnit(uid) {
+    selectedUnitId = uid;
+    detailSubFilter = 'all';
+    location.hash = `unit=${uid}`;
+    renderLeft();
+    renderUnitDetail();
+  }
+
+  function renderUnitDetail() {
+    const u = allUnits.find(x => x.id === selectedUnitId);
+    if (!u) {
+      detailEl.innerHTML = '<div class="empty-state">请从左侧选择一名兵员</div>';
+      return;
+    }
+    const filtered = u.entries.filter(e => {
+      if (detailSubFilter === 'limited') return e.b.tab === 'limited';
+      if (detailSubFilter === 'free') return e.b.tab === 'free';
+      if (detailSubFilter === 'up') return e.featured;
+      return true;
+    });
+    detailEl.innerHTML = `
+      <div class="detail-header">
+        <div>
+          <h2 class="detail-title">${esc(u.n)}</h2>
+          <div class="detail-meta">
+            <span>ID: <code>${u.id}</code></span>
+            ${u.e ? `<span>英文名: ${esc(u.e)}</span>` : ''}
+            ${u.nv ? '<span class="tag tag-nv">NV / NV+</span>' : '<span class="tag tag-5">5★ 起始</span>'}
+            ${u.isRenumbered ? '<span class="tag tag-jp">跨服重编号</span>' : ''}
+            <span>可产出卡池: <b>${u.count}</b> 个</span>
+            ${u.shops.length ? `<span>商店直购/兑换: <b>${u.shops.length}</b> 处</span>` : ''}
+          </div>
+        </div>
+      </div>
+      ${u.shops.length ? `
+        <div style="margin-bottom:16px;padding:12px 14px;border-radius:10px;background:rgba(88,213,255,0.07);border:1px solid rgba(88,213,255,0.28);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:13px;font-weight:700;color:var(--cyan);">商店购买 / 兑换途径</span>
+            <a href="shops.html#unit=${u.id}" style="font-size:12px;">在商店直购独立页查看 →</a>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            ${u.shops.map(s => `
+              <div style="padding:6px 10px;border-radius:6px;background:rgba(8,13,26,0.7);border:1px solid var(--border);font-size:12px;">
+                <b style="color:var(--text)">${esc(s.shop)}</b>
+                <span style="color:var(--gold);margin-left:6px;font-weight:600">${esc(s.cost)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+      <div class="filter-bar">
+        <div class="chips" id="subFilterChips">
+          ${[['all','全部卡池'],['limited','仅宝石精选池'],['free','仅召唤券池'],['up','仅主打UP池']].map(([k,lbl]) =>
+            `<span class="chip ${detailSubFilter === k ? 'active' : ''}" data-k="${k}">${lbl}</span>`
+          ).join('')}
+        </div>
+        <span style="font-size:12px;color:var(--muted)">已按「UP 优先 + 概率从高到低」排序（点击卡池看完整名单）</span>
+      </div>
+      <div class="banner-grid">
+        ${filtered.map(e => `
+          <div class="banner-card" data-bid="${e.b.id}">
+            <div class="banner-img-wrap">
+              ${e.b.img ? `<img src="banners/${esc(e.b.img)}" loading="lazy" alt="${esc(e.b.name)}">` : '<span style="color:var(--muted);font-size:12px">无横幅图</span>'}
+              <div class="banner-rate-badge">${e.featured ? 'UP · ' : ''}${e.rate.toFixed(2)}%</div>
+            </div>
+            <div class="banner-body">
+              <div class="banner-name">${esc(e.b.name)}</div>
+              <div class="banner-info">
+                <span class="tag tag-5">${esc(e.b.season_label || '其他')}</span>
+                <span class="tag tag-tab">${esc(TAB_LABELS[e.b.tab] || e.b.tab)} · ${esc(TYPE_LABELS[e.b.type] || e.b.type || '普通')}</span>
+                ${e.featured ? '<span class="tag tag-up">主打角色</span>' : ''}
+                <span>ID: ${e.b.id}</span>
+              </div>
+              <div class="banner-info">消耗：${esc(e.b.cost)}</div>
+            </div>
+          </div>
+        `).join('') || '<div class="empty-state" style="grid-column:1/-1;min-height:180px">当前筛选下无产出卡池</div>'}
+      </div>
+    `;
+    detailEl.querySelectorAll('#subFilterChips .chip').forEach(el => {
+      el.onclick = () => { detailSubFilter = el.dataset.k; renderUnitDetail(); };
+    });
+    detailEl.querySelectorAll('.banner-card').forEach(el => {
+      el.onclick = () => {
+        mode = 'banner';
+        document.getElementById('tabUnit').classList.remove('active');
+        document.getElementById('tabBanner').classList.add('active');
+        searchEl.placeholder = '输入卡池名 / 卡池ID / 召唤券名...';
+        renderChips();
+        selectBanner(el.dataset.bid);
+      };
+    });
+  }
+
+  function selectBanner(bid) {
+    selectedBannerId = bid;
+    location.hash = `banner=${bid}`;
+    renderLeft();
+    renderBannerDetail();
+  }
+
+  function renderBannerDetail() {
+    const b = bannersById.get(selectedBannerId);
+    if (!b) {
+      detailEl.innerHTML = '<div class="empty-state">请从左侧选择一个卡池</div>';
+      return;
+    }
+    const featSet = new Set(b.featured || []);
+    const poolRows = [...(b.pool || [])].sort((a, b) => (featSet.has(b[0]) - featSet.has(a[0])) || (b[2] - a[2]));
+    detailEl.innerHTML = `
+      <div class="detail-header">
+        <div>
+          <h2 class="detail-title">${esc(b.name)}</h2>
+          <div class="detail-meta">
+            <span>ID: <code>${b.id}</code></span>
+            <span class="tag tag-5">赛季/分类: ${esc(b.season_label || '其他')}</span>
+            <span class="tag tag-tab">池子类型: ${esc(TAB_LABELS[b.tab] || b.tab)} · ${esc(TYPE_LABELS[b.type] || b.type || '普通召唤')}</span>
+            <span>消耗: <b>${esc(b.cost)}</b></span>
+            <span>池内兵员: <b>${poolRows.length}</b> 名</span>
+          </div>
+        </div>
+      </div>
+      ${b.img ? `<div class="hero-banner"><img src="banners/${esc(b.img)}" alt="${esc(b.name)}"></div>` : ''}
+      <table class="pool-table">
+        <thead>
+          <tr><th>兵员名称</th><th>ID</th><th>标记</th><th>出货概率</th></tr>
+        </thead>
+        <tbody>
+          ${poolRows.map(([uid, rar, rate]) => {
+            const u = DATA.units[uid] || { n: `兵员#${uid}`, e: '', nv: 0 };
+            const isUp = featSet.has(uid);
+            return `
+              <tr class="clickable" data-uid="${uid}">
+                <td><b>${esc(u.n)}</b>${u.e ? `<br><span style="font-size:11px;color:var(--muted)">${esc(u.e)}</span>` : ''}</td>
+                <td><code>${uid}</code></td>
+                <td>
+                  ${u.nv ? '<span class="tag tag-nv">NV</span>' : `<span class="tag tag-5">${rar || 5}★</span>`}
+                  ${isUp ? ' <span class="tag tag-up">主打UP</span>' : ''}
+                </td>
+                <td style="color:var(--gold);font-weight:700">${rate.toFixed(4).replace(/\.?0+$/, '')}%</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+    detailEl.querySelectorAll('tr.clickable').forEach(tr => {
+      tr.onclick = () => {
+        mode = 'unit';
+        document.getElementById('tabBanner').classList.remove('active');
+        document.getElementById('tabUnit').classList.add('active');
+        searchEl.placeholder = '输入兵员名 / 英文名 / 兵员ID...';
+        renderChips();
+        selectUnit(tr.dataset.uid);
+      };
+    });
+  }
+
+  window.switchMode = function(m) {
+    mode = m;
+    renderLimit = 100;
+    document.getElementById('tabUnit').classList.toggle('active', m === 'unit');
+    document.getElementById('tabBanner').classList.toggle('active', m === 'banner');
+    searchEl.value = '';
+    searchEl.placeholder = m === 'unit' ? '输入兵员名 / 英文名 / 兵员ID...' : '输入卡池名 / 卡池ID / 召唤券名...';
+    renderChips();
+    renderLeft();
+    if (m === 'unit') renderUnitDetail();
+    else renderBannerDetail();
+  };
+
+  searchEl.addEventListener('input', () => { renderLimit = 100; renderLeft(); });
+
+  renderChips();
+  const hash = location.hash;
+  if (hash.startsWith('#banner=')) {
+    const bid = hash.slice(8);
+    if (bannersById.has(bid)) {
+      switchMode('banner');
+      selectBanner(bid);
+      return;
+    }
+  }
+  if (hash.startsWith('#unit=')) {
+    const uid = hash.slice(6);
+    if (DATA.units[uid]) {
+      renderLeft();
+      selectUnit(uid);
+      return;
+    }
+  }
+  renderLeft();
+  if (allUnits.length) selectUnit(allUnits[0].id);
+})();
+</script>
+</body>
+</html>
